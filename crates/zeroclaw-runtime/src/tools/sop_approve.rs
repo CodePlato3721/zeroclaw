@@ -58,6 +58,11 @@ impl SopApproveTool {
 
 #[async_trait]
 impl Tool for SopApproveTool {
+    fn requires_unrestricted_principal(&self) -> bool {
+        // Resuming a run can assemble agents outside the caller's ceilings.
+        true
+    }
+
     fn name(&self) -> &str {
         "sop_approve"
     }
@@ -136,10 +141,7 @@ impl Tool for SopApproveTool {
             };
             let memory_owner = run.memory_owner.clone();
 
-            // EPIC G: route through the broker (membership + quorum). With no
-            // `[sop.approval]` policy it is exactly `resolve_gate`, so behavior is
-            // unchanged; with a policy the agent must be an authorized member and a
-            // quorum must be met before the chokepoint clears the gate.
+            // Route through the broker (membership + quorum).
             let result = engine.resolve_via_broker_deferred(
                 run_id,
                 ApprovalDecision::Approve,
